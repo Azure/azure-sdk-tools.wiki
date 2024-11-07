@@ -24,10 +24,9 @@
 - [Prettier](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode)
 - [YAML](https://marketplace.visualstudio.com/items?itemName=redhat.vscode-yaml)
 
-### Setup
-1. Install above extensions
-2. cd `.github`
-3. `npm ci`
+### Install dev dependencies for VS Code intellisense and tools
+1. cd `.github`
+2. `npm ci`
 
 ## YAML
 ### Docs
