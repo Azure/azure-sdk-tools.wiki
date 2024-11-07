@@ -80,6 +80,7 @@ For VS Code intellisense and tools:
   - Recommended by `github-script` action
   - Encourages us to keep our code simple
   - With type checking and intellisense, the editing experience is similar
+- Before merging, run "Format Document" (will be enforced in the future)
 
 ### Type Checking
 - All JS files should start with header `// @ts-check` to enable type checking
