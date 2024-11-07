@@ -17,8 +17,7 @@
 .github/scripts/util.js (code shared between actions and workflows)
 ```
 
-## VS Code
-### Extensions
+## VS Code Extensions
 - [GitHub Actions](https://marketplace.visualstudio.com/items?itemName=GitHub.vscode-github-actions)
 - [ESLint](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint)
 - [Prettier](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode)
@@ -59,7 +58,7 @@
  */
 module.exports = async ({ github, context, core }) => {
 ```
-- Additional type declarations can be added via JSDoc comments
+- Additional type declarations can be added via [JSDoc](https://jsdoc.app/tags-type) comments
 ```js
 const payload =
   /** @type {import("@octokit/webhooks-types").WorkflowRunCompletedEvent} */ (
