@@ -17,11 +17,17 @@
 .github/scripts/util.js (code shared between actions and workflows)
 ```
 
-## VS Code Extensions
+## VS Code
+### Extensions
 - [GitHub Actions](https://marketplace.visualstudio.com/items?itemName=GitHub.vscode-github-actions)
 - [ESLint](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint)
 - [Prettier](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode)
 - [YAML](https://marketplace.visualstudio.com/items?itemName=redhat.vscode-yaml)
+
+### Setup
+1. Install above extensions
+2. cd `.github`
+3. `npm ci`
 
 ## YAML
 ### Docs
