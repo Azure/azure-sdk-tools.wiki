@@ -13,8 +13,11 @@ Recommended Extensions:
 
 ### Guidelines
 - Workflows and Actions should use the `.yaml` file extension (not `.yml`)
+- Less is more, but make things nice
+  - Don't set a property (like `id` or `shell`) unless it's useful
+  - Do set a property (like `name`) if (and only if) it improves the log UI
 - Sort properties approximately in the order listed in the documents above (and/or align with examples in GitHub docs)
-- 
+- Before merging, run "Format Document With...Prettier" (will be enforced in the future)
 
 ## Naming jobs in a matrix 
 
