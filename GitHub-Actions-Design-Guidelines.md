@@ -45,7 +45,7 @@ For VS Code intellisense and tools:
   - Don't log anything verbose, unless it's useful
   - Consider grouping log chunks to improve UI
   - Use `debug` when appropriate for verbose logs, but remember it's only useful for repros (not the original failure)
-- Before merging, run "Format Document With...Prettier" (will be enforced in the future)
+- Before merging, run "Format Document" (will be enforced in the future)
 
 ### Security
 - [Security hardening for GitHub Actions](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions)
