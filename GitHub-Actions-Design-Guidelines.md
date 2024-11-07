@@ -75,7 +75,9 @@ For VS Code intellisense and tools:
 ## JS
 
 ### Guidelines
-- Code is written in JavaScript instead of TypeScript, which significantly improves the performance of small workflows
+- Code is written in JavaScript instead of TypeScript
+  - Significantly improves startup time
+  - Most important for small workflows, but chains of small workflows can be very powerful yet reliable
 
 ### Type Checking
 - All JS files should start with header `// @ts-check` to enable type checking
