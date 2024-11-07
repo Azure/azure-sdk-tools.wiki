@@ -34,6 +34,13 @@
   - Don't set a property (like `id` or `shell`) unless it's useful
   - Do set a property (like `name`) if (and only if) it improves the log UI
 - Sort properties approximately in the order listed in the documents above (and/or align with examples in GitHub docs)
+- Log as much as you can, but within reason
+  - Do log anything you think might be useful to debug a problem in the future
+  - Don't log anything verbose, unless it's useful
+  - Don't log anything that might leak secrets
+    - GitHub has some built-in protections (e.g. masking secrets), but treat them as defense-in-depth
+  - Consider grouping log chunks to improve UI
+  - Use `debug` when appropriate for verbose logs, but remember it's only useful for repros (not the original failure)
 - Before merging, run "Format Document With...Prettier" (will be enforced in the future)
 
 ### Suggestions
