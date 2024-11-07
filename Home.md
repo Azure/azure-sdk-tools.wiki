@@ -1,1 +1,1 @@
-Initial wiki
+Welcome to the `azure-sdk-tools` wiki.  Choose a page from the list to the right.
