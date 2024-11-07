@@ -37,11 +37,26 @@
 - Log as much as you can, but within reason
   - Do log anything you think might be useful to debug a problem in the future
   - Don't log anything verbose, unless it's useful
-  - Don't log anything that might leak secrets
-    - GitHub has some built-in protections (e.g. masking secrets), but treat them as defense-in-depth
   - Consider grouping log chunks to improve UI
   - Use `debug` when appropriate for verbose logs, but remember it's only useful for repros (not the original failure)
 - Before merging, run "Format Document With...Prettier" (will be enforced in the future)
+
+### Security
+- [Security hardening for GitHub Actions](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions)
+  - [Using CODEOWNERS to monitor changes](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#using-codeowners-to-monitor-changes) 
+  - [Understanding the risk of script injections](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#understanding-the-risk-of-script-injections)
+  - [Good practices for mitigating script injection attacks](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#good-practices-for-mitigating-script-injection-attacks)
+- [Keeping your GitHub Actions and workflows secure: Preventing pwn requests](https://securitylab.github.com/resources/github-actions-preventing-pwn-requests/)
+- Trigger `pull_request` has a read-only `GITHUB_TOKEN`
+  - Should be used whenever possible, like to run a test and return pass/fail
+- Triggers like `pull_request_target` and `workflow_completed` have read-write `GITHUB_TOKEN`
+  - You must **never** do anything that could execute untrusted code from a fork PR
+  - Safest option is to **never** clone the PR source branch at all
+  - Perform most of the work in a safe `pull_request` trigger, then use a `workflow_completed` trigger to execute the privileged tasks (e.g. adding a label) based on artifacts published by the first workflow
+  - If you **must** clone the PR source branch, it can only be treated as text, never executed
+- Don't log anything that might leak secrets
+  - GitHub has some built-in protections (e.g. masking secrets), but treat them as defense-in-depth
+
 
 ### Suggestions
 - Use `workflow_dispatch` wherever you can
