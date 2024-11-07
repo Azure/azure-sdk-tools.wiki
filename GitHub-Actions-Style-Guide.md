@@ -1,5 +1,21 @@
 This page is in progress. The following items are known and need to be expanded upon: 
 
+## VS Code
+Recommended Extensions:
+- [GitHub Actions](https://marketplace.visualstudio.com/items?itemName=GitHub.vscode-github-actions)
+- [ESLint](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint)
+- [Prettier](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode)
+- [YAML](https://marketplace.visualstudio.com/items?itemName=redhat.vscode-yaml)
+
+## Formatting
+- [YAML syntax for Workflows](https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions) - Files under `.github/workflows`
+- [YAML syntax for Actions](https://docs.github.com/en/actions/sharing-automations/creating-actions/metadata-syntax-for-github-actions) - Files under `.github/actions`
+
+### Guidelines
+- Workflows and Actions should use the `.yaml` file extension (not `.yml`)
+- Sort properties approximately in the order listed in the documents above (and/or align with examples in GitHub docs)
+- 
+
 ## Naming jobs in a matrix 
 
 Matrix UI improvements
