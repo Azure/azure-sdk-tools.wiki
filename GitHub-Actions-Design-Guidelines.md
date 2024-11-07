@@ -78,7 +78,7 @@ For VS Code intellisense and tools:
 - Code is written in JavaScript instead of TypeScript
   - Significantly improves startup time
   - Recommended by `github-script` action
-  - Encourages use to keep our code simple
+  - Encourages us to keep our code simple
   - With type checking and intellisense, the editing experience is similar
 
 ### Type Checking
