@@ -1,4 +1,4 @@
-## Folder Structure
+# Folder Structure
 ```bash
 # Dev Dependencies for VS Code intellisense in github-script JS files
 .github/package[-lock].json
@@ -17,20 +17,20 @@
 .github/scripts/util.js (code shared between actions and workflows)
 ```
 
-## VS Code
-### Extensions
+# VS Code
+## Extensions
 - [GitHub Actions](https://marketplace.visualstudio.com/items?itemName=GitHub.vscode-github-actions)
 - [ESLint](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint)
 - [Prettier](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode)
 - [YAML](https://marketplace.visualstudio.com/items?itemName=redhat.vscode-yaml)
 
-### Install dev dependencies
+## Install dev dependencies
 For VS Code intellisense and tools:
 1. cd `.github`
 2. `npm ci`
 
-## YAML
-### Docs
+# YAML
+## Docs
 - [YAML syntax for Workflows](https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions) - Files under `.github/workflows`
 - [YAML syntax for Actions](https://docs.github.com/en/actions/sharing-automations/creating-actions/metadata-syntax-for-github-actions) - Files under `.github/actions`
 
@@ -47,7 +47,7 @@ For VS Code intellisense and tools:
   - Use `debug` when appropriate for verbose logs, but remember it's only useful for repros (not the original failure)
 - Before merging, run "Format Document" (will be enforced in the future)
 
-### Security
+## Security
 - [Security hardening for GitHub Actions](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions)
   - [Using CODEOWNERS to monitor changes](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#using-codeowners-to-monitor-changes) 
   - [Understanding the risk of script injections](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#understanding-the-risk-of-script-injections)
@@ -64,7 +64,7 @@ For VS Code intellisense and tools:
   - GitHub has some built-in protections (e.g. masking secrets), but treat them as defense-in-depth
 
 
-### Suggestions
+## Suggestions
 - Use `workflow_dispatch` wherever you can
   - Manually triggering a pipeline can make testing/debugging easier
   - Beware the different context objects available to the pipeline and don't couple to a specific one
@@ -72,9 +72,9 @@ For VS Code intellisense and tools:
   - Matrix UI improvements
 - Composite Actions behavior is different from DevOps templates
 
-## JS
+# JS
 
-### Guidelines
+## Guidelines
 - Code is written in JavaScript instead of TypeScript
   - Significantly improves startup time
   - Recommended by `github-script` action
@@ -82,7 +82,7 @@ For VS Code intellisense and tools:
   - With type checking and intellisense, the editing experience is similar
 - Before merging, run "Format Document" (will be enforced in the future)
 
-### Type Checking
+## Type Checking
 - All JS files should start with header `// @ts-check` to enable type checking
 - Functions called from `github-script` should start with the following, to set the argument types:
 ```js
@@ -99,6 +99,13 @@ const payload =
   );
 ```
 
-## PowerShell
+# PowerShell
 - Error logging in `pwsh` 
   - To `$ErrorActionPreference` and `Write-Error` or not to `$ErrorActionPreference` and `Write-Host`?
+
+# Disabling Actions in Forks
+## Disable all Actions
+![image](https://github.com/user-attachments/assets/c6daa759-dea5-4d2f-9cd6-de7384a8e114)
+
+## Disable individual workflows
+![image](https://github.com/user-attachments/assets/85fb934d-617f-44d4-a6d0-b0f38f160f9c)
