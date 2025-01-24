@@ -36,6 +36,8 @@ For VS Code intellisense and tools:
 
 ### Guidelines
 - Workflows and Actions should use the `.yaml` file extension (not `.yml`)
+- Use pinned runner images like `ubuntu-24.04` rather than floated images like `ubuntu-latest`
+  - Updating all pinned images is a single search/replace, while floating causes distracting warnings during updates
 - Less is more, but make things nice
   - Don't set a property (like `id` or `shell`) unless it's useful
   - Do set a property (like `name`) if (and only if) it improves the log UI
