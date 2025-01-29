@@ -1,20 +1,25 @@
 # Folder Structure
 ```bash
 # Dev Dependencies for VS Code intellisense in github-script JS files
-.github/package[-lock].json
+.github/package.json (no package-lock.json to minimize maintenance, OK since only dev deps)
 
 # Composite Actions (preferred option for code reuse)
 .github/actions/do-something/action.yaml
-.github/actions/do-something/action.js (if using `github-script`, but prefer declarative YAML when possible)
-.github/actions/util.js (code shared between actions)
+.github/actions/do-something/src/action.js (if using `github-script`, but prefer declarative YAML when possible)
+.github/actions/do-something/test/action.test.js (if using `github-script`, but prefer declarative YAML when possible)
+.github/actions/src/util.js (code shared between actions)
+.github/actions/test/util.test.js (code shared between actions)
 
 # Workflows
 .github/workflows/test-something.yaml
-.github/workflows/test-something.js (if using `github-script`, but prefer declarative YAML or composite actions)
-.github/workflows/util.js (code shared between workflows)
+.github/workflows/src/test-something.js (if using `github-script`, but prefer declarative YAML or composite actions)
+.github/workflows/test/test-something.test.js (if using `github-script`, but prefer declarative YAML or composite actions)
+.github/workflows/src/util.js (code shared between workflows)
+.github/workflows/test/util.test.js (code shared between workflows)
 
 # Shared JS Libraries
-.github/scripts/util.js (code shared between actions and workflows)
+.github/src/util.js (code shared between action and workflows)
+.github/test/util.test.js (code shared between action and workflows)
 ```
 
 # VS Code
@@ -23,11 +28,12 @@
 - [ESLint](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint)
 - [Prettier](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode)
 - [YAML](https://marketplace.visualstudio.com/items?itemName=redhat.vscode-yaml)
+- [vitest](https://marketplace.visualstudio.com/items?itemName=vitest.explorer)
 
 ## Install dev dependencies
 For VS Code intellisense and tools:
 1. cd `.github`
-2. `npm ci`
+2. `npm i`
 
 # YAML
 ## Docs
@@ -48,6 +54,7 @@ For VS Code intellisense and tools:
   - Consider grouping log chunks to improve UI
   - Use `debug` when appropriate for verbose logs, but remember it's only useful for repros (not the original failure)
 - Before merging, run "Format Document" (will be enforced in the future)
+- Goal is 100% branch coverage of all actions, workflows, and shared code
 
 ## Security
 - [Security hardening for GitHub Actions](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions)
