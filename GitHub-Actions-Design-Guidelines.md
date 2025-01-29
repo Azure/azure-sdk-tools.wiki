@@ -72,6 +72,28 @@ For VS Code intellisense and tools:
 - Don't log anything that might leak secrets
   - GitHub has some built-in protections (e.g. masking secrets), but treat them as defense-in-depth
 
+### Default Permissions
+To follow the principle of least-privilege, all workflows should use the following top-level permissions by default:
+
+```
+permissions:
+  content: read
+```
+
+This allows the workflow to clone the repo (and upload artifacts, which appears to be always allowed).  Additional privileges should be granted **at the job level** as needed.  For example:
+
+```
+permissions:
+  contents: read
+
+jobs:
+  update-labels:
+    name: Update Labels
+
+    permissions:
+      contents: read
+      pull-requests: write
+```
 
 ## Suggestions
 - Use `workflow_dispatch` wherever you can
