@@ -58,7 +58,7 @@ For VS Code intellisense and tools:
 - Goal is 100% branch coverage of all actions, workflows, and shared code
 
 ## Triggers
-- For efficiency, trigger on the minimal number of events necessary, and aggressively filter based on the event payload to avoid allocating an agent
+- For efficiency, trigger on the minimal number of events necessary, and aggressively filter based on the event payload to avoid allocating an agent unless necessary.
 ```
 on:
   issue_comment:
