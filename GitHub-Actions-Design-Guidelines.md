@@ -1,19 +1,20 @@
 # Folder Structure
 ```bash
 # Dev Dependencies for VS Code intellisense in github-script JS files
-.github/package.json (no package-lock.json to minimize maintenance, OK since only dev deps)
+.github/package.json
+.github/package-lock.json (required for repeatable builds of check unit tests)
 
-# Composite Actions (preferred option for code reuse)
+# Composite Actions
 .github/actions/do-something/action.yaml
-.github/actions/do-something/src/action.js (if using `github-script`, but prefer declarative YAML when possible)
-.github/actions/do-something/test/action.test.js (if using `github-script`, but prefer declarative YAML when possible)
+.github/actions/do-something/src/action.js
+.github/actions/do-something/test/action.test.js
 .github/actions/src/util.js (code shared between actions)
 .github/actions/test/util.test.js (code shared between actions)
 
 # Workflows
 .github/workflows/test-something.yaml
-.github/workflows/src/test-something.js (if using `github-script`, but prefer declarative YAML or composite actions)
-.github/workflows/test/test-something.test.js (if using `github-script`, but prefer declarative YAML or composite actions)
+.github/workflows/src/test-something.js
+.github/workflows/test/test-something.test.js
 .github/workflows/src/util.js (code shared between workflows)
 .github/workflows/test/util.test.js (code shared between workflows)
 
