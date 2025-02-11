@@ -57,6 +57,47 @@ For VS Code intellisense and tools:
 - Before merging, run "Format Document" (will be enforced in the future)
 - Goal is 100% branch coverage of all actions, workflows, and shared code
 
+## Triggers
+- For efficiency, trigger on the minimal number of events necessary, and aggressively filter based on the event payload to avoid allocating an agent
+```
+on:
+  issue_comment:
+    types:
+      - edited
+  pull_request:
+    types:
+      # Depends on labels, so must re-evaluate whenever a relevant label is manually added or removed.
+      - labeled
+      - unlabeled
+      # Depends on changed files and check_run status, so must re-evaluate whenever either could change
+      - opened
+      - reopened
+      - synchronize
+
+jobs:
+  job:
+    # pull_request:labeled - filter to only the input and output labels
+    # issue_comment:edited - filter to only PR comments containing "next steps to merge",
+    #   a signal that "Swagger LintDiff" status may have changed
+    if: |
+      (github.event_name == 'pull_request' &&
+       ((github.event.action == 'opened' ||
+         github.event.action == 'reopened' ||
+         github.event.action == 'synchronize') ||
+        ((github.event.action == 'labeled' ||
+          github.event.action == 'unlabeled') &&
+         (github.event.label.name == 'ARMReview' ||
+          github.event.label.name == 'NotReadyForARMReview' ||
+          github.event.label.name == 'SuppressionReviewRequired' ||
+          github.event.label.name == 'Suppression-Approved' ||
+          github.event.label.name == 'ARMAutoSignOffPreview')))) ||
+      (github.event_name == 'issue_comment' &&
+       github.event.issue.pull_request &&
+       contains(github.event.comment.body, 'next steps to merge'))
+
+    runs-on: ubuntu-24.04
+```
+
 ## Security
 - [Security hardening for GitHub Actions](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions)
   - [Using CODEOWNERS to monitor changes](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#using-codeowners-to-monitor-changes) 
