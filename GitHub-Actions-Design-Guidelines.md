@@ -122,19 +122,17 @@ permissions:
   content: read
 ```
 
-This allows the workflow to clone the repo (and upload artifacts, which appears to be always allowed).  Additional privileges should be granted **at the job level** as needed.  For example:
+This allows the workflow to clone the repo (and upload artifacts, which appears to be always allowed).  Additional privileges should be granted as needed.  For example:
 
 ```
 permissions:
+  actions: read
   contents: read
+  pull-requests: write
 
 jobs:
   update-labels:
     name: Update Labels
-
-    permissions:
-      contents: read
-      pull-requests: write
 ```
 
 ## Suggestions
