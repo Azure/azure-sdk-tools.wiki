@@ -119,7 +119,7 @@ To follow the principle of least-privilege, all workflows should use the followi
 
 ```
 permissions:
-  content: read
+  contents: read
 ```
 
 This allows the workflow to clone the repo (and upload artifacts, which appears to be always allowed).  Additional privileges should be granted as needed.  For example:
@@ -129,11 +129,9 @@ permissions:
   actions: read
   contents: read
   pull-requests: write
-
-jobs:
-  update-labels:
-    name: Update Labels
 ```
+
+Most workflows either use a single job, or all jobs share the same permissions, and should **only** define permissions once at the top-level.  If a workflow has multiple jobs with different permissions, apply the common least privileges at the top-level, and the necessary permissions in each job which needs more (job permissions do **not** inherit from the top-level).
 
 ## Suggestions
 - Use `workflow_dispatch` wherever you can
