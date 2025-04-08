@@ -34,7 +34,7 @@
 ## Install dev dependencies
 For VS Code intellisense and tools:
 1. cd `.github`
-2. `npm ci`
+2. `npm i`
 
 # YAML
 ## Docs
