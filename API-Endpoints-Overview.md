@@ -1,5 +1,3 @@
-# API Endpoints Overview
-
 ## APIRevisions
 
 - **POST** `/api/APIRevisions` — Endpoint used by Client SPA for listing API Revisions.
