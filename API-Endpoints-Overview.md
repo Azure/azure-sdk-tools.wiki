@@ -1,4 +1,4 @@
-## APIRevisions
+# APIRevisions
 
 - **POST** `/api/APIRevisions` — Endpoint used by Client SPA for listing API Revisions.
 - **PUT** `/api/APIRevisions/delete` — Endpoint used by Client SPA for Deleting APIRevisions.
@@ -9,12 +9,12 @@
 - **POST** `/api/APIRevisions/{reviewId}/{apiRevisionId}` — Endpoint used by Client SPA for Toggling APIRevision Approval
 - **POST** `/api/APIRevisions/{reviewId}/{apiRevisionId}/reviewers` — Endpoint used by Client SPA for Requesting Reviewers
 
-## Auth
+# Auth
 
 - **GET** `/api/Auth` — 
 - **GET** `/api/Auth/AppVersion` — 
 
-## Comments
+# Comments
 
 - **POST** `/api/Comments` — Create a new Comment
 - **DELETE** `/api/Comments/{apiRevisionId}/clearAutoComments` — Soft Delete all auto generated comments
@@ -27,7 +27,7 @@
 - **PATCH** `/api/Comments/{reviewId}/{commentId}/toggleCommentUpVote` — Toggle comment upvote
 - **PATCH** `/api/Comments/{reviewId}/{commentId}/updateCommentText` — Create a new Comment
 
-## PullRequests
+# PullRequests
 
 - **GET** `/api/PullRequests` — Retrieves API Revision information associated with a Pull Request and commitSHA
 - **GET** `/api/PullRequests/CreateAPIRevisionIfAPIHasChanges` — Check if there are changes in API surface between new and existing API revisions
@@ -35,7 +35,7 @@ Create new API revision based on presence of API changes
 - **GET** `/api/PullRequests/{reviewId}/{apiRevisionId}` — Retrieves Pull Requests associated with an API Revision
 - **GET** `/api/PullRequests/{reviewId}/{apiRevisionId}/prsofassociatedapirevisions` — Retrieves Pull Requests of all API Revisions associated with a Review
 
-## Reviews
+# Reviews
 
 - **GET** `/api/Reviews` — Retrieves a list of reviews grouped by pages
 - **POST** `/api/Reviews` — Create a Reviews
@@ -46,7 +46,7 @@ Create new API revision based on presence of API changes
 - **POST** `/api/Reviews/{reviewId}/toggleSubscribe` — Endpoint used by Client SPA toggling Subscription to a review
 - **POST** `/api/Reviews/{reviewId}/{apiRevisionId}` — Endpoint used by Client SPA for Toggling Review Approval
 
-## SamplesRevisions
+# SamplesRevisions
 
 - **POST** `/api/SamplesRevisions` — Endpoint used by Client SPA for listing samples revisions.
 - **PUT** `/api/SamplesRevisions/delete` — Endpoint used by Client SPA for Deleting Usage Sample.
@@ -55,7 +55,7 @@ Create new API revision based on presence of API changes
 - **GET** `/api/SamplesRevisions/{reviewId}/latest` — Get the APIRevisions for a Review filtered by query parameters
 - **PATCH** `/api/SamplesRevisions/{reviewId}/update` — Update usage sample revision
 
-## UserProfile
+# UserProfile
 
 - **GET** `/api/UserProfile` — 
 - **PUT** `/api/UserProfile` — UpdateUserProfile
