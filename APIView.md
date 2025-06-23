@@ -53,11 +53,11 @@ This guide helps new developers get set up with APIView. It’s designed for int
 ### 🔐 User Secrets
 1. Right-click `APIView.Web` → **Manage User Secrets**.
 2. Insert:
-   ```json
+```json
    {
      "AppConfigUrl": "https://<staging-app-config>.azconfig.io"
    }
-````
+```
 
 App Configuration will then pull all required secrets and service connections.
 
