@@ -95,10 +95,10 @@ App Configuration will then pull all required secrets and service connections.
 
 ## 📄 Swagger & API Endpoints
 
-* Browse available endpoints via Swagger UI (served by backend).
-- [Staging Endpoints](https://apiviewstagingtest.com/swagger/index.html)
-- [Production Endpoints](https://apiview.dev/swagger/index.html)
 * All endpoints used by Angular live under `LeanControllers` and `LeanModels`.
+* Browse available endpoints via Swagger UI (served by backend).
+  * [Staging Endpoints](https://apiviewstagingtest.com/swagger/index.html)
+  * [Production Endpoints](https://apiview.dev/swagger/index.html)
 
 ---
 
