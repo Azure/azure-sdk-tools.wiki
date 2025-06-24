@@ -59,7 +59,7 @@ This guide helps new developers get set up with APIView. It’s designed for int
      "Github:ClientId": "<VALUE>",
      "Github:ClientSecret": "<VALUE>",
      "APIVIew-Host-Url": "http://localhost:5000",
-     "APIVIew-SPA-Host-Url": "http://localhost:4200"
+     "APIVIew-SPA-Host-Url": "https://localhost:4200"
    }
 ```
 
