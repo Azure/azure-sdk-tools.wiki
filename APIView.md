@@ -11,7 +11,7 @@ This guide helps new developers get set up with APIView. It’s designed for int
 - Used by both the ASP.NET Core web app and the C# parser.
 - ✅ **Important and actively used.**
 
-### 📁 APIView.Web (ASP.NET Core Backend)
+### 📁 APIViewWeb (ASP.NET Core Backend)
 - Main server project handling API endpoints and auth logic.
 - Originally MVC, now fully converted to API-style controllers.
 
@@ -25,9 +25,9 @@ This guide helps new developers get set up with APIView. It’s designed for int
 
 | Project/File               | Status   | Notes |
 |----------------------------|----------|-------|
-| `APIView.IntegrationTests` | ❌ Disabled | Required Cosmos & Storage emulators. Can likely be deleted. |
-| `APIView.UITests`          | ❌ Disabled | Selenium-based, now obsolete. Angular has its own test suite. |
-| `.NET Unit Tests`          | ✅ Active | Tests core API and backend logic. |
+| `APIViewIntegrationTests` | ❌ Disabled | Required Cosmos & Storage emulators. Can likely be deleted. |
+| `APIViewUITests`          | ❌ Disabled | Selenium-based, now obsolete. Angular has its own test suite. |
+| `ApiViewUnitTests`          | ✅ Active | Tests core API and backend logic. |
 | `Angular Unit Tests`       | ✅ Active | `.spec.ts` files under each component. Use `ng test`. |
 
 ---
@@ -47,11 +47,11 @@ This guide helps new developers get set up with APIView. It’s designed for int
   - Azure Storage
   - Cosmos DB
   - Key Vault
-- Run the PowerShell permission script (location: `APIView.Web/scripts/`)
-  - Requires your Azure UPN (e.g., `you@microsoft.com`)
+- Run the PowerShell permission script (location: `APIViewWeb/get-permissions.ps1`)
+  - Requires your Azure email (e.g., `you@microsoft.com`) and user principal (`az ad signed-in-user show`)
 
 ### 🔐 User Secrets
-1. Right-click `APIView.Web` → **Manage User Secrets**.
+1. Right-click `APIViewWeb` → **Manage User Secrets**.
 2. Insert:
 ```json
    {
@@ -67,7 +67,7 @@ App Configuration will then pull all required secrets and service connections.
 
 1. **Run Backend (ASP.NET Core)**:
 
-   * Open `APIView.Web` in Visual Studio.
+   * Open `APIViewWeb` in Visual Studio.
    * Press F5.
 
 2. **Run Frontend (Angular)**:
