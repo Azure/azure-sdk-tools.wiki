@@ -55,7 +55,11 @@ This guide helps new developers get set up with APIView. It’s designed for int
 2. Insert:
 ```json
    {
-     "AppConfigUrl": "https://<staging-app-config>.azconfig.io"
+     "AppConfigUrl": "https://<staging-app-config>.azconfig.io",
+     "Github:ClientId": "<VALUE>",
+     "Github:ClientSecret": "<VALUE>",
+     "APIVIew-Host-Url": "http://localhost:5000",
+     "APIVIew-SPA-Host-Url": "http://localhost:4200"
    }
 ```
 
@@ -65,18 +69,25 @@ App Configuration will then pull all required secrets and service connections.
 
 ## ▶️ Running the App Locally
 
-1. **Run Backend (ASP.NET Core)**:
+1. **Build (ASP.NET) Web Assets**:
+
+   * Navigate to `APIViewWeb\Client`
+   * `npm install`
+   * `npm run-script build`
+
+2. **Run Backend (ASP.NET Core)**:
 
    * Open `APIViewWeb` in Visual Studio.
    * Press F5.
 
-2. **Run Frontend (Angular)**:
+3. **Run Frontend (Angular)**:
 
    * Open `ClientSPA` in VS Code or any terminal.
    * Run:
 
      ```bash
      npm install
+     npm run-script build
      ng serve --ssl
      ```
 
