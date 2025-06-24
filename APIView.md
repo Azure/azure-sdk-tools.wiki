@@ -77,7 +77,7 @@ App Configuration will then pull all required secrets and service connections.
 
      ```bash
      npm install
-     ng serve
+     ng serve --ssl
      ```
 
 * ✅ Hot reload works in Angular.
