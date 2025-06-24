@@ -174,11 +174,12 @@ You can test your local environment using an existing API review:
 
 ## 👥 Contacts
 
-| Name | Email | Area |
+| Name | Email | Notes |
 |------|------| ---- |
-| **Travis Prescott** | trpresco@microsoft.com | APIView Copilot |
-| **Dozie Ononiwu** | Chidozie.Ononiwu@microsoft.com | Backend & setup expert |
-| **Praveen Kuttappan** | Praveen.Marottickal@microsoft.com | Sync tools and utilities |
+| **Travis Prescott** | trpresco@microsoft.com | Current Dev |
+| **Alitzel Medez** | Alitzel.Mendez@microsoft.com | Current Dev | 
+| **Dozie Ononiwu** | Chidozie.Ononiwu@microsoft.com | Prior Dev |
+| **Praveen Kuttappan** | Praveen.Marottickal@microsoft.com | Prior Dev |
 
 For additional documentation, visit:  
 🔗 [Internal Wiki](https://dev.azure.com/azure-sdk/internal/_wiki/wikis/internal.wiki/356/ApiView)
