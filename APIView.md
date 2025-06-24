@@ -126,8 +126,8 @@ ng serve --ssl
 You can test your local environment using an existing API review:
 
 1. Launch the app and log in via GitHub OAuth
-2. You should see an empty review list on the homepage
-3. Use an existing `.nupkg` file (e.g., `Azure.Template`) to test the upload
+2. You should see the review list from staging
+3. Upload any valid token file or language-specific package to test upload
 
 ---
 
