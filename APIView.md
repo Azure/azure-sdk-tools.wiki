@@ -11,9 +11,9 @@ This guide helps Microsoft-internal contributors get up and running with APIView
 
 | Project | Description |
 |--------|-------------|
-| **APIView** | Core functionality (used by backend and C# parser) |
-| **APIViewWeb** | ASP.NET Core backend with all API endpoints and auth logic |
-| **ClientSPA** | Angular-based Single Page Application UI (served from `spa.apiview.dev`) |
+| `APIView` | Core functionality (used by backend and C# parser) |
+| `APIViewWeb` | ASP.NET Core backend with all API endpoints and auth logic |
+| `ClientSPA` | Angular-based Single Page Application UI (served from `spa.apiview.dev`) |
 
 ---
 
@@ -21,8 +21,8 @@ This guide helps Microsoft-internal contributors get up and running with APIView
 
 | Test Project | Status | Notes |
 |--------------|--------|-------|
-| **ApiViewUnitTests** | ✅ Active | Covers API logic and backend functionality |
-| **Angular Unit Tests** | ✅ Active | Run with `ng test`; lives in `.spec.ts` files |
+| `ApiViewUnitTests` | ✅ Active | Covers API logic and backend functionality |
+| _Angular Unit Tests_ | ✅ Active | Run with `ng test`; lives in `.spec.ts` files |
 | `APIViewIntegrationTests` | ❌ Obsolete| Required Cosmos & Storage emulators. Can likely be deleted. |
 | `APIViewUITests`          | ❌ Obsolete | Selenium-based, now obsolete. Angular has its own test suite. |
 
