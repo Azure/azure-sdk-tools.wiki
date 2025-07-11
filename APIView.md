@@ -89,7 +89,7 @@ Secrets and service connections will be loaded automatically via App Configurati
 ### 1. Build Frontend Assets
 
 ```bash
-cd APIViewWeb/Client
+cd src\dotnet\APIView\APIViewWeb\Client
 npm install
 npm run-script build
 ```
@@ -102,7 +102,7 @@ npm run-script build
 ### 3. Run Frontend Dev Server (optional for hot reload)
 
 ```bash
-cd ClientSPA
+cd src\dotnet\APIView\ClientSPA
 npm install
 npm run-script build
 ng serve --ssl
