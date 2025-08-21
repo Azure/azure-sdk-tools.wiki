@@ -178,3 +178,42 @@ const payload =
 
 ## Disable individual workflows
 ![image](https://github.com/user-attachments/assets/85fb934d-617f-44d4-a6d0-b0f38f160f9c)
+
+# APIs
+
+## List pull requests
+
+https://docs.github.com/en/rest/pulls/pulls?apiVersion=2022-11-28#list-pull-requests
+
+### Public
+- https://api.github.com/repos/mikeharder/azure-rest-api-specs/pulls
+- Browser: Success
+- API: Success
+
+### Private
+- https://api.github.com/repos/mikeharder/azure-rest-api-specs-pr/pulls
+- Browser: Fail
+- API: Success
+
+## List pull requests associated with a commit
+
+https://docs.github.com/en/rest/commits/commits?utm_source=chatgpt.com&apiVersion=2022-11-28#list-pull-requests-associated-with-a-commit
+
+### Public
+- Base Repo
+  - https://api.github.com/repos/mikeharder/azure-rest-api-specs/commits/87fb5a3969825eeca0f513a25528e319b102d942/pulls
+  - returns empty list
+- Head Repo
+  - https://api.github.com/repos/mikeharder-org/azure-rest-api-specs/commits/87fb5a3969825eeca0f513a25528e319b102d942/pulls
+  - returns list of PRs in base repo
+
+### Private
+- Base Repo
+  - https://api.github.com/repos/mikeharder/azure-rest-api-specs-pr/commits/2164ff4c31a121ec7be36c6f5750377df8530dc9/pulls
+  - returns 404 (both browser and API)
+- Head Repo
+  - https://api.github.com/repos/mikeharder-org/azure-rest-api-specs-pr/commits/2164ff4c31a121ec7be36c6f5750377df8530dc9/pulls
+  - returns 404 (both browser and API)
+- Fallbacks
+  - List all PRs sorted by updated desc, take top 100 (or all, but may use a lot of quota), client-side filtering for head SHA
+  - Search API (limit 30 req/min)
