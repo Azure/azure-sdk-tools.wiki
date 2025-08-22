@@ -217,3 +217,9 @@ https://docs.github.com/en/rest/commits/commits?utm_source=chatgpt.com&apiVersio
 - Fallbacks
   - List all PRs sorted by updated desc, take top 100 (or all, but may use a lot of quota), client-side filtering for head SHA
   - Search API (limit 30 req/min)
+
+## Search
+- Head Repo
+  - https://api.github.com/search/issues?q=repo:mikeharder/azure-rest-api-specs-pr+state:open+type:pr+sha:2164ff4c31a121ec7be36c6f5750377df8530dc9
+  - Browser: Fail HTTP 422
+  - API: Success
