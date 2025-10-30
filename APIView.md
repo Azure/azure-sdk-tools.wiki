@@ -105,7 +105,7 @@ npm run-script build
 cd src\dotnet\APIView\ClientSPA
 npm install
 npm run-script build
-ng serve --ssl
+npx ng serve --ssl
 ```
 
 > 🔁 Backend changes may require restarting the server  
