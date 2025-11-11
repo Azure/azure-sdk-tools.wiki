@@ -172,6 +172,27 @@ You can test your local environment using an existing API review:
 
 ---
 
+## 📊 Logs and Monitoring
+
+After your changes have been deployed, you can monitor production issues using **Application Insights**.
+
+### Accessing Logs
+
+Navigate to [APIView/logs](https://ms.portal.azure.com/#@microsoft.onmicrosoft.com/resource/subscriptions/a18897a6-7e44-457d-9260-f2854c0aca42/resourceGroups/apiview/providers/microsoft.insights/components/APIView/logs) in Azure Portal.
+
+### Useful Queries
+
+**View errors and warnings:**
+```kusto
+traces
+| where severityLevel > 1
+```
+**View errors and warnings:**
+```kusto
+exceptions
+```
+---
+
 ## 👥 Contacts
 
 | Name | Email | Notes |
