@@ -41,15 +41,21 @@ You must be part of the **Azure SDK GitHub organization** and have the following
 
 ## 🔑 Permissions
 
-Run the following script to grant the required RBAC roles (Storage, Cosmos DB, App Config):
+You'll need appropriate RBAC permissions for the following resources on the staging environment:
 
-```powershell
-APIViewWeb/get-permissions.ps1
-```
+#### Key Vault (apiviewstagingkv)
+ - Key Vault Secrets User - Read secrets via RBAC
+ - Access Policy with Get, List, Set permissions for secrets
 
-You'll need:
-- Your Microsoft email (`you@microsoft.com`)
-- Your user principal (`az ad signed-in-user show`)
+#### Storage Account (apiviewstagingstorage)
+ - Storage Blob Data Contributor - Read, write, delete blobs
+
+#### App Configuration (apiviewstagnkvconfig)
+ - App Configuration Data Reader - Read configuration data
+
+#### Cosmos DB (apiviewstaging)
+ - DocumentDB Account Contributor - Manage Cosmos DB account
+ - Cosmos DB SQL Built-in Data Contributor  - Read/write data in SQL API containers
 
 ---
 
