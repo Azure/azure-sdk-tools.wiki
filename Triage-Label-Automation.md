@@ -19,3 +19,7 @@ Service for labeling issues, training harness for improving
 ### AzSDK CLI tools
 
 Tools for managing labels
+
+### Notification Configure 
+
+Configures notification for Azure DevOps pipeline build failures based on CODEOWNERS files
