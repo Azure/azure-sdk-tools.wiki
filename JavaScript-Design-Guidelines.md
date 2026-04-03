@@ -7,3 +7,7 @@
 3. ESLint
 4. Prettier
 5. JavaScript vs TypeScript
+
+## High-Quality Examples
+- JS: https://github.com/Azure/azure-rest-api-specs/tree/main/.github/shared
+- TS: https://github.com/Azure/azure-rest-api-specs/tree/main/eng/tools/typespec-validation
