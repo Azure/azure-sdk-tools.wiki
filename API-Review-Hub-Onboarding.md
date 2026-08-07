@@ -82,11 +82,11 @@ You will need to commit this file to your repos main branch.
 
 ### 5. Create Pipeline Templates for your language
 
-API Review Hub triggers an Azure DevOps pipeline when it needs to generate API review artifacts for your language. That pipeline dispatches to two language-specific templates that you must contribute to the `Azure/azure-sdk-tools` repository.
+API Review Hub triggers an Azure DevOps pipeline when it needs to generate API review artifacts for your language. That pipeline dispatches to two language-specific templates that you must contribute to your language-specific repository (ex: `azure-sdk-for-python`).
 
 See the Python examples for reference:
-- [`eng/pipelines/templates/jobs/apireview-hub-job-python.yml`](https://github.com/Azure/azure-sdk-tools/blob/main/eng/pipelines/templates/jobs/apireview-hub-job-python.yml)
-- [`eng/pipelines/templates/steps/create-apireview-hub-artifacts-python.yml`](https://github.com/Azure/azure-sdk-tools/blob/main/eng/pipelines/templates/steps/create-apireview-hub-artifacts-python.yml)
+- [`eng/pipelines/templates/jobs/apireview-hub-job-python.yml`](https://github.com/Azure/azure-sdk-for-python/blob/main/eng/pipelines/templates/jobs/apireview-hub-job-python.yml)
+- [`eng/pipelines/templates/steps/create-apireview-hub-artifacts-python.yml`](https://github.com/Azure/azure-sdk-for-python/blob/main/eng/pipelines/templates/steps/create-apireview-hub-artifacts-python.yml)
 
 #### `eng/pipelines/templates/jobs/apireview-hub-job-{lang}.yml`
 
@@ -96,7 +96,7 @@ This is the job-level template for your language. It wraps `apireview-hub-job-ba
 - Passing `sourceRepositoryFullName` and `sourceCheckoutDir` to the base job template (and optionally `toolingDir` to override the default). The base template automatically exposes these as `ApiReviewRepositoryFullName`, `ApiReviewSourceDir`, and `ApiReviewToolingDir` pipeline variables that your `setupSteps` and `generationSteps` can reference.
 - Providing `setupSteps` that run once per job before artifact generation begins:
   - Installing the language runtime (e.g., `UsePythonVersion@0`, `UseNode@1`).
-  - Checking out the tooling ref from the SDK repository and installing any tools or dependencies needed for API artifact generation. These steps prepare a shared tooling directory that the artifact-generation steps can reuse for both the base and target bundles.
+   - Checking out the tooling ref from the language-specific repository and installing any tools or dependencies needed for API artifact generation. These steps prepare a shared tooling directory that the artifact-generation steps can reuse for both the base and target bundles.
 - Passing `steps` (supplied by the caller) through to the base job template unchanged. Do not add or modify these steps here.
 
 #### `eng/pipelines/templates/steps/create-apireview-hub-artifacts-{lang}.yml`
