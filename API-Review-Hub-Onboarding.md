@@ -150,6 +150,7 @@ Include the version of the language runtime used to generate the stub.
 - **Java:** `javaVersion` (e.g., `11.0.21`)
 - **C#:** `dotnetVersion` (e.g., `8.0.0`)
 - **Go:** `goVersion` (e.g., `1.21.5`)
+- **Rust:** `rustVersion` (e.g. `1.98.0`)
 
 #### Tool/Generator Version
 
