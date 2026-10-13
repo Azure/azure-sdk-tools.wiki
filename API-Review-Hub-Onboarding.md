@@ -1,167 +1,232 @@
-# Onboarding a New Language to API Review Hub
+# Onboarding a Language to API Review Hub
 
-Follow these steps to enable API Review Hub for a new language in your fork or repository.
+Use this guide to connect an SDK language repository to API Review Hub (ARH), implement its artifact-generation templates, and test the integration.
 
 ## Prerequisites
 
-You'll need access to:
-- Your GitHub repository fork or the target repository
-- The `azure-sdk-engineering-system` organization
+You need:
 
-## Onboarding Steps
+- A fork or branch of the language repository.
+- A branch of `Azure/azure-sdk-tools` when the shared dispatcher or base templates must change.
+- Access to the `azure-sdk-engineering-system` GitHub organization.
 
-### 1. Install GitHub Apps
+## 1. Install the GitHub Apps
 
-Navigate to the Azure SDK Engineering System app settings:
-https://github.com/organizations/azure-sdk-engineering-system/settings/apps
+Open the [Azure SDK Engineering System GitHub App settings](https://github.com/organizations/azure-sdk-engineering-system/settings/apps) and install both apps in the repository:
 
-Install both apps in your repository:
-- **API Review Hub** — Coordinates API review workflows and manages approval labels
-- **Azure SDK Automation** — Performs repository actions on behalf of the review process
+- **API Review Hub** coordinates API reviews and approval labels.
+- **Azure SDK Automation** performs repository actions for the review process.
 
-If the apps need to be installed in a Microsoft-owned repository (for example, under `Azure/`), follow the GitHub App approval process documented at:
-https://docs.opensource.microsoft.com/github/apps/approvals/
+For a Microsoft-owned repository, follow the [GitHub App approval process](https://docs.opensource.microsoft.com/github/apps/approvals/). A fork owner can normally approve installation under **Settings > GitHub Apps**.
 
-If you are installing in your fork, you should be able to approve via the UI by going to your repo Settings > Github Apps.
+Contact `trprescott@microsoft.com` if approval or installation is blocked.
 
-If you need help or are unsure whether approval is required, contact trpresco@microsoft.com.
+## 2. Register the Repository
 
-### 2. Register Your Repository with API Review Hub
+Ask the ARH maintainers to register the repository. Provide:
 
-Contact the API Review Hub maintainers to register your repository in the ARH database. Provide:
-- Repository full name (e.g., `tjprescott/azure-sdk-for-python`)
-- GitHub repository ID (`gh api repos/{OWNER}/{REPO} --jq .id`)
-- Approval inheritance policy. This is used when two SDKs have the same API surface area but different by version.
-   - Pre-release to pre-release: Does approval for `1.2.0-beta.1` satisfy release gate for `1.2.0-beta.2`? (Default: YES)
-   - Patch update: Does approval for `1.2.0` satisfy release gate for `1.2.1`? (Default: YES)
-   - Pre-release to stable: Does approval for `1.2.0-beta.3` satisfy release gate for `1.2.0`? (Default: NO)
-   - Minor update: Does approval for `1.2.x` satisfy release gate for `1.3.0`? (Default: NO)
-   - Major update: Does approval for `1.x` satisfy release gate for `2.0.0`? (Default: NO)
+- Repository full name, such as `Azure/azure-sdk-for-python`.
+- GitHub repository ID:
 
-### 3. Verify Setup
+  ```shell
+  gh api repos/{OWNER}/{REPO} --jq .id
+  ```
 
-Test that the workflow is active:
+- Approval inheritance policy:
+  - Pre-release to pre-release (default: yes).
+  - Patch update (default: yes).
+  - Pre-release to stable (default: no).
+  - Minor update (default: no).
+  - Major update (default: no).
+- Review policy:
+  - Data-plane first beta release (default: no).
+  - Data-plane subsequent beta release (default: no).
+  - Data-plane stable release (default: yes).
+  - Management-plane first beta release (default: no).
+  - Management-plane subsequent beta release (default: no).
+  - Management-plane stable release (default: no).
 
-1. Create or open an issue in your repository
-2. Add the `api-approved` label to the issue
-3. The `azure-sdk-automation` app should:
-   - Remove the label immediately
-   - Post a comment indicating that the label is controlled by API Review Hub and cannot be set manually
+## 3. Add the ARCHITECTS File
 
-If this happens, your setup is complete. If not, check that:
-- Both apps are installed and authorized
-- Your repository is registered in the ARH database
-- The webhook is receiving events (check application logs)
-
-Contact trpresco@microsoft.com for assistance.
-
-### 4. Add ARCHITECTS file to your repo
-
-API Review Hub uses an ARCHITECTS file to decide who is authorized to approve an API review. It uses the same format as a CODEOWNERS file.
-
-Create the file at `.github/ARCHITECTS` in your repository.
-
-Example from `azure-sdk-for-python`:
-https://github.com/Azure/azure-sdk-for-python/blob/main/.github/ARCHITECTS
+ARH uses `.github/ARCHITECTS` to determine who may approve an API review. The file follows CODEOWNERS pattern syntax.
 
 ```text
-# Instructions for ARCHITECTS file format:
-# This file follows the CODEOWNERS pattern style. Each non-comment line maps a
-# repository path pattern to the GitHub user or team responsible for API
-# architecture review.
-
-###########
-# SDK
-###########
-
-# Catch all
-/sdk/ @kashifkhan
+# Catch all SDK packages
+/sdk/ @your-github-team-or-user
 ```
 
-You will need to commit this file to your repos main branch.
+Commit the file to the repository's default branch. See the [Python ARCHITECTS file](https://github.com/Azure/azure-sdk-for-python/blob/main/.github/ARCHITECTS) for a larger example.
 
-### 5. Create Pipeline Templates for your language
+## 4. Implement the Pipeline Templates
 
-API Review Hub triggers an Azure DevOps pipeline when it needs to generate API review artifacts for your language. That pipeline dispatches to two language-specific templates that you must contribute to your language-specific repository (ex: `azure-sdk-for-python`).
+ARH queues `eng/pipelines/handle-apireview-hub-request.yml` from `Azure/azure-sdk-tools`. The dispatcher builds tooling once, then runs independent base and target artifact-generation jobs with identical tooling.
 
-See the Python examples for reference:
-- [`eng/pipelines/templates/jobs/apireview-hub-job-python.yml`](https://github.com/Azure/azure-sdk-for-python/blob/main/eng/pipelines/templates/jobs/apireview-hub-job-python.yml)
-- [`eng/pipelines/templates/steps/create-apireview-hub-artifacts-python.yml`](https://github.com/Azure/azure-sdk-for-python/blob/main/eng/pipelines/templates/steps/create-apireview-hub-artifacts-python.yml)
+The language repository owns:
 
-#### `eng/pipelines/templates/jobs/apireview-hub-job-{lang}.yml`
+1. One required artifact-generation wrapper.
+2. One required build-tools wrapper. It may provide no build steps when checked-out tooling sources can be used directly.
 
-This is the job-level template for your language. It wraps `apireview-hub-job-base.yml` and is responsible for:
+The shared base templates own checkouts, artifact transfer, publishing, and ARH callbacks. Language templates must not duplicate that orchestration.
 
-- Declaring any language-specific parameters (e.g., runtime version, tool ref).
-- Passing `sourceRepositoryFullName` and `sourceCheckoutDir` to the base job template (and optionally `toolingDir` to override the default). The base template automatically exposes these as `ApiReviewRepositoryFullName`, `ApiReviewSourceDir`, and `ApiReviewToolingDir` pipeline variables that your `setupSteps` and `generationSteps` can reference.
-- Providing `setupSteps` that run once per job before artifact generation begins:
-  - Installing the language runtime (e.g., `UsePythonVersion@0`, `UseNode@1`).
-   - Checking out the tooling ref from the language-specific repository and installing any tools or dependencies needed for API artifact generation. These steps prepare a shared tooling directory that the artifact-generation steps can reuse for both the base and target bundles.
-- Passing `steps` (supplied by the caller) through to the base job template unchanged. Do not add or modify these steps here.
+### Artifact-generation wrapper
 
-#### `eng/pipelines/templates/steps/create-apireview-hub-artifacts-{lang}.yml`
+Create:
 
-This is the steps-level template for your language. It is called once per artifact bundle (once for `base`, once for `target` in create mode; once for `target` only in update mode). It wraps `create-apireview-hub-artifacts-base.yml` and is responsible for supplying `generationSteps` that:
+```text
+eng/pipelines/templates/jobs/apireview-hub-generate-artifact-{language}.yml
+```
 
-1. **Locate the package directory** within the checked-out SDK source tree using the `packageName` parameter.
-2. **Run any language-specific tooling** to produce two required output files in `outputDir`:
-   - `api.md` — the API surface in markdown format.
-   - `api.metadata.yml` — metadata emitted by the stub generator (see [api.metadata.yml Format](#apimdataml-format) below).
-   - Any other files you want to include in your review bundle (docs, dependencies, etc.)
-3. **Write two required state files** to `workingDir/state/`:
-   - `package-relative-path.txt` — the repository-relative path to the package directory (e.g., `sdk/storage/azure-storage-blob`).
-   - `version.txt` — the package version extracted from source (e.g., `1.2.0`).
+Declare and forward:
 
-The base template handles source checkout, directory creation, output file validation, and writing `artifact-metadata.json`. Your generation steps run between checkout and validation.
+- `kind`
+- `repositoryOwner`
+- `ref`
+- `packageName`
+- `operationId`
+- Any supported pool or image override
 
-#### Adding your language to the dispatcher
+The wrapper must:
 
-Add your language to the `language` parameter enum in `eng/pipelines/handle-apireview-hub-request.yml`. The language needs to match the suffix in your templates.
+- Keep the language repository name fixed.
+- Combine that name with `repositoryOwner` so the same template supports `Azure` and fork owners.
+- Wrap `apireview-hub-generate-artifact-base.yml`.
+- Pass the language as a fixed value.
+- Supply only the language-specific generation steps.
 
-### 6. Request Review Creation
+The shared base template provides:
 
-Once Step 5 is merged, you can use the Azure SDK MCP to request a review. Example query:
+- `$(Build.SourcesDirectory)`: language source repository at the requested base or target ref.
+- `$(ToolsSourceDirectory)`: shared `azure-sdk-tools` files from `toolsRef`.
+- `$(LanguageToolsSourceDirectory)`: language tooling source from `languageToolsRef`.
+- `$(BinDirectory)`: built tooling from the build-tools job.
+- `$(ArtifactOutputDirectory)`: destination for the generated review bundle.
 
-"Create an API review in my fork tjprescott/azure-sdk-for-python between azure-keyvault-keys version 4.10.0 and my branch KeyVaultUpdate"
+Generation steps must:
 
-When testing for the first time, you should ask it to explain what it wants to do. If it does not respond with a command like `azsdk api-review create ...` then you don't have the updated Azure SDK MCP!
+1. Install or activate the downloaded tooling.
+2. Locate `packageName` under `$(Build.SourcesDirectory)`.
+3. Build the package when required.
+4. Generate the API review files.
+5. Copy `api.md`, `api.metadata.yml`, and intentional supplemental files into `$(ArtifactOutputDirectory)`.
 
-If it does come back with the right command line, confirm the command and after a few minutes your Review PR should be created.
+Do not clone repositories, switch refs, download or publish pipeline artifacts, call ARH, generate `artifact-metadata.json`, or fetch a different tooling revision. The shared base template performs those operations.
 
-## api.metadata.yml Format
+### Build-tools wrapper
 
-The `api.metadata.yml` file is a critical artifact. It contains metadata about how the API surface was generated, including version information and a cryptographic hash of the generated `api.md` file. This metadata is essential for API Review Hub to validate artifact integrity and track tooling/runtime versioning.
+Create:
 
-### Required Fields
+```text
+eng/pipelines/templates/jobs/apireview-hub-build-tools-{language}.yml
+```
 
-#### `apiMdSha256` (**REQUIRED**)
+Declare and forward:
 
-A SHA-256 hash (as a hex string) of the `api.md` file content and anything you also want to ensure has not changed between approval and release (for example: dependencies). This field is **crucially important** for API Review Hub because:
-- It ensures the metadata and API surface are bound together and have not been tampered with or corrupted.
-- It allows the system to detect when the same API surface has been re-generated by different tooling or runtime versions.
-- It is used as part of release approval validation to ensure the API hasn't changed since approval.
+- `languageRepoResource`
+- `toolsRef`
+- `languageToolsRef`
+- Any supported pool or image override
 
-#### Language Runtime Version
+Wrap `apireview-hub-build-tools-base.yml` and provide only the language-specific build steps. Those steps may install a runtime, restore dependencies, compile tools, or package tools, but every generated output needed by the generation jobs must be written under `$(BinOutputDirectory)`.
 
-Include the version of the language runtime used to generate the stub.
+Do not publish artifacts or write generated output into the base template's source-staging directories. If the language can use checked-out tooling sources directly, the wrapper must still delegate to the shared base template with an empty `stepList`.
 
-- **Python:** `pythonVersion` (e.g., `3.13.14`)
-- **JavaScript/TypeScript:** `nodeVersion` (e.g., `20.11.0`)
-- **Java:** `javaVersion` (e.g., `11.0.21`)
-- **C#:** `dotnetVersion` (e.g., `8.0.0`)
-- **Go:** `goVersion` (e.g., `1.21.5`)
-- **Rust:** `rustVersion` (e.g. `1.98.0`)
+### Register the language in the dispatcher
 
-#### Tool/Generator Version
+Update `eng/pipelines/handle-apireview-hub-request.yml` in `Azure/azure-sdk-tools` to:
 
-Include the version of any tooling that generated the API surface.
+- Add the language to the `language` parameter values, if not already done.
+- Add the language repository resource.
+- Dispatch to its required artifact-generation wrapper.
+- Dispatch to its build-tools wrapper.
 
-- **Python:** `parserVersion` (e.g., `0.3.28`)
+The dispatcher should contain no language-specific build or generation commands.
 
-### Example: Python
+## 5. Emit a Valid Review Bundle
+
+Each base or target bundle must contain:
+
+- `api.md`: the generated API surface.
+- `api.metadata.yml`: metadata describing the package and API surface.
+
+`api.metadata.yml` requires these non-empty fields:
 
 ```yaml
-apiMdSha256: 607621e4437753200b71dcdcddaddcabeaf41944273a4600713b004471117189
-parserVersion: 0.3.28
-pythonVersion: 3.13.14
+apiHash: 607621e4437753200b71dcdcddaddcabeaf41944273a4600713b004471117189
+packageVersion: 1.2.0
+packageRelativePath: sdk/example/example-package
 ```
+
+- `apiHash` is the lowercase hexadecimal SHA-256 hash of the exact `api.md` bytes.
+- `packageVersion` is the version read from the checked-out package source.
+- `packageRelativePath` is the package path relative to `$(Build.SourcesDirectory)`, using `/` separators.
+
+Additional language-specific metadata, such as runtime or generator versions, is allowed. Supplemental review files may also be included in the bundle.
+
+The base template validates the required files and metadata, publishes the complete output directory as the canonical `base` or `target` artifact, and reports completion to ARH.
+
+## 6. Test with Request-scoped Refs
+
+Develop the dispatcher, shared templates, and language templates on branches.
+
+Pass the development refs in the create-review request, most commonly using the AzSDK CLI:
+
+- `pipelineRef`: `azure-sdk-tools` ref containing the dispatcher to queue. Set environment variable: `AZSDK_API_REVIEW_PIPELINE_REF`
+- `toolsRef`: `azure-sdk-tools` ref containing shared tools and base templates. Set environment variable: `AZSDK_API_REVIEW_TOOLS_REF`
+- `languageToolsRef`: language repository ref containing its tools and wrappers. Set environment variable: `AZSDK_API_REVIEW_LANGUAGE_TOOLS_REF`
+
+Any omitted ref defaults to `main`.
+
+These refs are independent of the package source refs. `baseTag` and `targetBranch.name` select the package revisions; the three tooling refs select the pipeline and tooling used to generate both bundles.
+
+Example request body:
+
+```json
+{
+  "language": "python",
+  "packageName": "azure-keyvault-keys",
+  "packageType": "client",
+  "baseTag": "azure-keyvault-keys_4.10.0",
+  "targetBranch": {
+    "owner": "your-fork",
+    "repo": "azure-sdk-for-python",
+    "name": "feature/api-change"
+  },
+  "pipelineRef": "feature/arh-language-onboarding",
+  "toolsRef": "feature/arh-language-onboarding",
+  "languageToolsRef": "feature/arh-language-onboarding"
+}
+```
+
+Use the equivalent options when invoking `azsdk api-review create` directly or through the Azure SDK CLI. Confirm that the proposed command includes the three development refs before approving it.
+
+For an existing package, `packageType` may be omitted. A new package must provide it. If supplied for an existing package, it must match the registered value.
+
+## 7. Verify the End-to-end Flow
+
+Confirm that:
+
+1. ARH queues the requested `pipelineRef`.
+2. Tooling is built once from `toolsRef` and `languageToolsRef`.
+3. Base and target generation use the same tooling artifacts.
+4. Base and target run independently.
+5. Each generated artifact contains a valid bundle.
+6. ARH creates the review pull request after all expected artifacts succeed.
+7. An architect listed in `.github/ARCHITECTS` can apply the approval label through the supported review workflow.
+
+Also verify GitHub App enforcement:
+
+1. Create or open an issue in the repository.
+2. Add `sdk-api-review-approved`.
+3. Azure SDK Automation should remove the label and explain that ARH controls it.
+
+If enforcement fails, verify both GitHub App installations, repository registration, and webhook delivery.
+
+## 8. Merge and Retest from `main`
+
+Merge the language-repository templates and any required `azure-sdk-tools` dispatcher or base-template changes. Then repeat the create-review test without `pipelineRef`, `toolsRef`, or `languageToolsRef`; all three default to `main`.
+
+No shared configuration change or temporary dispatcher edit needs to be reverted.
+
+## 9. Integrate the Release Gate
+
+Update the language repository's release pipeline to submit the package name, version, and generated `apiHash` to the ARH release check before publishing a release that requires API approval. Coordinate this step with the ARH maintainers until the language-specific release integration is documented.
