@@ -59,7 +59,7 @@ Commit the file to the repository's default branch. See the [Python ARCHITECTS f
 
 ## 4. Implement the Pipeline Templates
 
-ARH queues `eng/pipelines/handle-apireview-hub-request.yml` from `Azure/azure-sdk-tools`. The dispatcher builds tooling once, then runs independent base and target artifact-generation jobs with identical tooling.
+ARH queues `eng/pipelines/handle-apireview-hub-request.yml` from `Azure/azure-sdk-tools`. The dispatcher builds binary tooling once, then runs independent base and target artifact-generation jobs. Each generation job checks out the same requested tooling refs and downloads the same binary artifact.
 
 The language repository owns:
 
@@ -83,6 +83,8 @@ Declare and forward:
 - `ref`
 - `packageName`
 - `operationId`
+- `toolsRef`
+- `languageToolsRef`
 - Any supported pool or image override
 
 The wrapper must:
@@ -90,20 +92,21 @@ The wrapper must:
 - Keep the language repository name fixed.
 - Combine that name with `repositoryOwner` so the same template supports `Azure` and fork owners.
 - Wrap `apireview-hub-generate-artifact-base.yml`.
+- Forward `toolsRef` and `languageToolsRef` unchanged.
 - Pass the language as a fixed value.
 - Supply only the language-specific generation steps.
 
 The shared base template provides:
 
 - `$(Build.SourcesDirectory)`: language source repository at the requested base or target ref.
-- `$(ToolsSourceDirectory)`: shared `azure-sdk-tools` files from `toolsRef`.
-- `$(LanguageToolsSourceDirectory)`: language tooling source from `languageToolsRef`.
-- `$(BinDirectory)`: built tooling from the build-tools job.
+- `$(ToolsSourceDirectory)`: sparse checkout of shared `azure-sdk-tools` files at `toolsRef`.
+- `$(LanguageToolsSourceDirectory)`: sparse checkout of language tooling at `languageToolsRef`.
+- `$(BinDirectory)`: the only artifact downloaded from the build-tools job.
 - `$(ArtifactOutputDirectory)`: destination for the generated review bundle.
 
 Generation steps must:
 
-1. Install or activate the downloaded tooling.
+1. Install or activate tooling from the checked-out sources and downloaded binaries.
 2. Locate `packageName` under `$(Build.SourcesDirectory)`.
 3. Build the package when required.
 4. Generate the API review files.
@@ -126,9 +129,9 @@ Declare and forward:
 - `languageToolsRef`
 - Any supported pool or image override
 
-Wrap `apireview-hub-build-tools-base.yml` and provide only the language-specific build steps. Those steps may install a runtime, restore dependencies, compile tools, or package tools, but every generated output needed by the generation jobs must be written under `$(BinOutputDirectory)`.
+Wrap `apireview-hub-build-tools-base.yml` and provide only the language-specific build steps. The base template checks out `toolsRef` and `languageToolsRef` for those steps. The steps may install a runtime, restore dependencies, compile tools, or package tools, but every generated output needed by the generation jobs must be written under `$(BinOutputDirectory)`.
 
-Do not publish artifacts or write generated output into the base template's source-staging directories. If the language can use checked-out tooling sources directly, the wrapper must still delegate to the shared base template with an empty `stepList`.
+Do not publish artifacts or write generated output outside `$(BinOutputDirectory)`. The base template publishes only that directory as the `bin` artifact; checked-out sources are not included. If the language can use checked-out tooling sources directly, the wrapper must still delegate to the shared base template with an empty `stepList`.
 
 ### Register the language in the dispatcher
 
@@ -138,6 +141,7 @@ Update `eng/pipelines/handle-apireview-hub-request.yml` in `Azure/azure-sdk-tool
 - Add the language repository resource.
 - Dispatch to its required artifact-generation wrapper.
 - Dispatch to its build-tools wrapper.
+- Pass `toolsRef` and `languageToolsRef` to both wrappers.
 
 The dispatcher should contain no language-specific build or generation commands.
 
@@ -206,8 +210,8 @@ For an existing package, `packageType` may be omitted. A new package must provid
 Confirm that:
 
 1. ARH queues the requested `pipelineRef`.
-2. Tooling is built once from `toolsRef` and `languageToolsRef`.
-3. Base and target generation use the same tooling artifacts.
+2. Tooling is built once from `toolsRef` and `languageToolsRef`, and only the `bin` directory is published.
+3. Base and target generation download the same `bin` artifact and independently sparse-checkout the same `toolsRef` and `languageToolsRef`.
 4. Base and target run independently.
 5. Each generated artifact contains a valid bundle.
 6. ARH creates the review pull request after all expected artifacts succeed.
