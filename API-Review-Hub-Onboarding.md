@@ -157,6 +157,8 @@ The language-specific build steps have these directories available:
 
 The custom `stepList` may install a runtime, restore dependencies, compile tools, or package tools. Copy all required tooling and script files into `$(BinOutputDirectory)`; generation jobs cannot rely on either source checkout. Do not publish artifacts or write generated output outside `$(BinOutputDirectory)`.
 
+Refer to the Python implementation for guidance: https://github.com/Azure/azure-sdk-for-python/blob/main/eng/pipelines/templates/jobs/apireview-hub-build-tools-python.yml
+
 ### Artifact-generation wrapper
 
 Create:
@@ -195,8 +197,6 @@ jobs:
 ```
 
 Use your language's fixed language and repository names. Declare and forward any supported pool or image override in the same way.
-
-Refer to the Python implementation for guidance: https://github.com/Azure/azure-sdk-for-python/blob/main/eng/pipelines/templates/jobs/apireview-hub-build-tools-python.yml
 
 The shared base template provides:
 
