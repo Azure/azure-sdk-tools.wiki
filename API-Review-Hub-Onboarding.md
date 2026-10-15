@@ -196,6 +196,8 @@ jobs:
 
 Use your language's fixed language and repository names. Declare and forward any supported pool or image override in the same way.
 
+Refer to the Python implementation for guidance: https://github.com/Azure/azure-sdk-for-python/blob/main/eng/pipelines/templates/jobs/apireview-hub-build-tools-python.yml
+
 The shared base template provides:
 
 - `$(Build.SourcesDirectory)`: language source repository at the requested base or target ref.
@@ -211,6 +213,8 @@ Generation steps must:
 5. Copy `api.md`, `api.metadata.yml`, and any additional supplemental files into `$(ArtifactOutputDirectory)`.
 
 Do not clone repositories, switch refs, check out tooling sources, download or publish pipeline artifacts, call ARH, or fetch a different tooling revision.
+
+Refer to the Python implementation for guidance: https://github.com/Azure/azure-sdk-for-python/blob/main/eng/pipelines/templates/jobs/apireview-hub-generate-artifact-python.yml
 
 ## 5. Emit a Valid Review Bundle
 
