@@ -157,8 +157,6 @@ The language-specific build steps have these directories available:
 
 The custom `stepList` may install a runtime, restore dependencies, compile tools, or package tools. Copy all required tooling and script files into `$(BinOutputDirectory)`; generation jobs cannot rely on either source checkout. Do not publish artifacts or write generated output outside `$(BinOutputDirectory)`.
 
-Refer to the Python implementation for guidance: https://github.com/Azure/azure-sdk-for-python/blob/main/eng/pipelines/templates/jobs/apireview-hub-build-tools-python.yml
-
 ### Artifact-generation wrapper
 
 Create:
@@ -214,8 +212,6 @@ Generation steps must:
 
 Do not clone repositories, switch refs, check out tooling sources, download or publish pipeline artifacts, call ARH, or fetch a different tooling revision.
 
-Refer to the Python implementation for guidance: https://github.com/Azure/azure-sdk-for-python/blob/main/eng/pipelines/templates/jobs/apireview-hub-generate-artifact-python.yml
-
 ## 5. Emit a Valid Review Bundle
 
 Each base or target bundle must contain:
@@ -261,7 +257,7 @@ Example request body:
 {
   "language": "python",
   "packageName": "azure-keyvault-keys",
-  "packageType": "client",
+  "packageType": "data",
   "baseTag": "azure-keyvault-keys_4.10.0",
   "targetBranch": {
     "owner": "your-fork",
@@ -290,4 +286,106 @@ No shared configuration change or temporary dispatcher edit needs to be reverted
 
 ## 9. Integrate the Release Gate
 
-Update the language repository's release pipeline to submit the package name, version, and generated `apiHash` to the ARH release check before publishing a release that requires API approval. Coordinate this step with the ARH maintainers until the language-specific release integration is documented.
+Use the following shared **step templates** from `Azure/azure-sdk-tools`. They are synced into each language repository, so reference the local `/eng/common` paths, without an `@azure-sdk-tools` repository alias.
+
+| Template | Purpose | Placement |
+| --- | --- | --- |
+| [create-apiview-revision.yml](https://github.com/Azure/azure-sdk-tools/blob/main/eng/common/pipelines/templates/steps/create-apiview-revision.yml) | Creates APIView revisions only; does not check release approval. | After generating the package artifacts and package-info files. |
+| [get-package-approval-status.yml](https://github.com/Azure/azure-sdk-tools/blob/main/eng/common/pipelines/templates/steps/get-package-approval-status.yml) | Calls `azsdk package get-approval-status` and fails when the overall approval result does not permit release. | Before publishing packages. |
+| [mark-package-released.yml](https://github.com/Azure/azure-sdk-tools/blob/main/eng/common/pipelines/templates/steps/mark-package-released.yml) | Calls `azsdk package mark-released` to record successful publishing through ARH and report the CLI's backend results. | After packages have been successfully published. |
+
+Update existing release pipelines that relied on APIView revision creation to also check approval. Revision creation is not a release gate, and marking a package released is not an approval check.
+
+### Prepare the metadata and authentication
+
+- Sync the templates **and their supporting scripts and CLI installer** into the language repository before referencing them.
+- Make the package artifacts and package-info JSON files available in the job that uses each template. Download them explicitly when crossing jobs or stages.
+- Each package-info file must contain `Name`, `Version`, and, for ARH, `ApiHash`. Populate `ApiHash` using the same calculation and input files used for the review bundle in Step 5. The templates read package-info JSON, not `api.metadata.yml`.
+- Pass explicit file paths in the `PackageInfoFiles` list; do not pass a directory or glob. Absolute paths avoid ambiguity because the ARH scripts run from `$(Pipeline.Workspace)`.
+- Both ARH templates require the Azure SDK Tools CLI installed in the calling job. Use `/eng/common/pipelines/templates/steps/install-azsdk-cli.yml`, which sets `$(AZSDK)`, or provide that variable yourself. Use a CLI release supporting both API and package name approval results; the scripts currently enforce a minimum version of `0.6.38`.
+- Authorize the **ADO to ARH Service Connection** service connection for the consuming pipeline. Coordinate its identity and ARH access with the maintainers. APIView revision creation separately uses **APIView prod deployment**.
+- The scripts derive the language from the repository's shared language settings. `RepoOwner` is optional; set it when targeting a registered fork rather than the default owner. `SourceRootPath` defaults to `$(Build.SourcesDirectory)` and must point at the language checkout containing `eng/common`, especially in multi-checkout jobs.
+
+Example package-info content, using the actual package name, release version, and generated hash:
+
+```json
+{
+  "Name": "azure-example",
+  "Version": "1.2.0",
+  "ApiHash": "607621e4437753200b71dcdcddaddcabeaf41944273a4600713b004471117189"
+}
+```
+
+### Create APIView revisions
+
+Keep or add this step in the artifact-generation/build job after the package-info file and artifacts exist. The example assumes artifacts are staged under `$(Build.ArtifactStagingDirectory)`; adapt the paths to the language pipeline.
+
+```yml
+steps:
+  # Existing steps build and stage the package and its package-info file.
+  - template: /eng/common/pipelines/templates/steps/create-apiview-revision.yml
+    parameters:
+      ArtifactPath: $(Build.ArtifactStagingDirectory)
+      ConfigFileDir: $(Build.ArtifactStagingDirectory)/PackageInfo
+      PackageInfoFiles:
+        - $(Build.ArtifactStagingDirectory)/PackageInfo/azure-example.json
+      SourceRootPath: $(Build.SourcesDirectory)
+```
+
+Preserve existing language-specific `Artifacts`, `ArtifactName`, or `PackageName` parameters when already configured. `GenerateApiReviewForManualOnly: true` restricts revision creation to manual runs. The template itself limits the APIView task to internal, non-PR runs outside `-pr` repositories; it does not authorize publishing.
+
+### Check approval before publishing
+
+Insert the following steps into the release job **before its existing publishing steps**, after resolving or downloading the package-info files:
+
+```yml
+steps:
+  - template: /eng/common/pipelines/templates/steps/install-azsdk-cli.yml
+    parameters:
+      SourceRootPath: $(Build.SourcesDirectory)
+
+  - template: /eng/common/pipelines/templates/steps/get-package-approval-status.yml
+    parameters:
+      PackageInfoFiles:
+        - $(Build.ArtifactStagingDirectory)/PackageInfo/azure-example.json
+      SourceRootPath: $(Build.SourcesDirectory)
+      # RepoOwner: your-fork-owner
+```
+
+Gate every package being published, including packages whose API review policy does not require architect review. For ARH-managed packages, package name approval is always required: `reviewNotRequired` applies only to API review and cannot bypass missing package name approval. Release may proceed only when the overall result is approved.
+
+Keep publishing dependent on successful completion of the check. Do not use `continueOnError` or publishing conditions such as `always()` or `succeededOrFailed()` that let approval failures through. If the check and publishing are in different jobs or stages, add explicit dependencies and require success.
+
+**Check the template's run condition against the language's release triggers.** The current approval task runs only in the `internal` project, after preceding steps succeed, for manual runs (or an empty build reason), or for `IndividualCI` on `refs/heads/main`. Other triggers can skip the task without failing the job. If the language publishes under another trigger, coordinate a shared-template condition update before enabling that release path. Releases from other refs still require package name approval; a skipped task is not approval.
+
+The approval script ignores approval-check failures for package-info entries with `ReleaseStatus: "Unreleased"`. Do not mark a package `Unreleased` if the pipeline will publish it; pass the intended release candidates and accurate metadata.
+
+### Record release completion after publishing
+
+Insert this step **after successful publishing**, using the same package coordinates and API hash that were checked. Pass only package-info files for packages actually published.
+
+```yml
+steps:
+  # Append after the existing successful publishing steps.
+  - template: /eng/common/pipelines/templates/steps/mark-package-released.yml
+    parameters:
+      PackageInfoFiles:
+        - $(Build.ArtifactStagingDirectory)/PackageInfo/azure-example.json
+      SourceRootPath: $(Build.SourcesDirectory)
+      # RepoOwner: your-fork-owner
+```
+
+When release recording is in a separate job, install the CLI there too, download the same metadata, and require the publishing job to succeed. Do not include this template in build-only, validation-only, or dry-run paths: it records a real release. For multi-package publishing, record only successful publications; do not submit a batch containing unpublished packages.
+
+The templates recognize separate authorized skip controls: `Skip.CreateApiReview`, `Skip.CheckPackageApproval`, and `Skip.MarkPackageReleased`, each paired with `IsRequesterAuthorizedToSkipApiReview: true`. Keep the existing authorization mechanism; do not set these variables simply to onboard a language or bypass missing approvals.
+
+### Verify the release integration
+
+Before enabling production publishing, confirm:
+
+1. The local synced templates resolve, metadata files are available, and both service connections are authorized.
+2. An unapproved ARH package blocks publishing, even when API review is optional.
+3. An approved package passes with the release artifact's exact version and API hash.
+4. Every supported release trigger actually executes the approval check rather than skipping it.
+5. Build-only and dry-run paths do not mark packages released.
+6. A successful controlled publication records the release, and a recording failure remains visible for repair without republishing the package.
