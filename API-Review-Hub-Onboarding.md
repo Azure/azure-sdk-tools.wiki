@@ -118,6 +118,8 @@ flowchart LR
     style Generate fill:transparent,stroke:#3f7f35,stroke-width:3px
 ```
 
+See [Azure/azure-sdk-for-rust#5387](https://github.com/Azure/azure-sdk-for-rust/pull/5387) for an example of pipeline and related API generation tool changes.
+
 ### Build-tools wrapper
 
 Create:
